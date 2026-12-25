@@ -14,11 +14,11 @@ const Dashboard = () => {
   const [play, setPlay] = useState(false);
 
   //Game Functionalities
-  useEffect(() => {
-    if (!play || timeLeft === 0) return;
-    const id = setInterval(() => setTimeLeft(s => s - 1), 1000);
-    return () => clearInterval(id);
-  }, [play, timeleft]);
+  // useEffect(() => {
+  //   if (!play || timeLeft === 0) return;
+  //   const id = setInterval(() => setTimeLeft(s => s - 1), 1000);
+  //   return () => clearInterval(id);
+  // }, [play, timeleft]);
   
   const typrr = "The boy went to the palace but he never got a gun to his name and that is why Achiever remains the smartest person on earth and I dont know why because he is such a fine boy";
   return (
@@ -34,21 +34,28 @@ const Dashboard = () => {
       </div>
 
       <div className="h-10 w-screen px-15 my-3 flex flex-row justify-between">
-        <div className="rounded-sm w-25 h-15 bg-amber-200 flex items-center justify-center">
-          <Clock className="text-black" />
-          <p className="font-bold">{timer} s</p>
-          <button
-            className="pl-2"
-          >
-            <ChevronDown></ChevronDown>
-          </button>
-          {modalOpen && (
-            <ul>
-              {times.map(t => 
-                <li key={t}>peeps</li>
-              )}
-            </ul>
-          )}
+        <div className="relative grid grid-cols-4 w-64 p-2 rounded-full bg-amber-200">
+          {/* <p className="font-bold">30s</p>
+          <p className="font-bold">60s</p>
+          <p className="font-bold">90s</p>
+          <p className="font-bold">120s</p>*/}
+          <span
+            className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-blue-900 transition-transform"
+            style={{ transform: `translateX(${times.indexOf(timer) * 100}%)` }}
+          />
+          {times.map(t => (
+            <button
+              key={t}
+              onClick={() => {
+                setTimer(t);
+                setTimeLeft(t);
+                setPlay(false);
+              }}
+              className={`relative py-1 font-bold ${timer === t ? "text-white" : "text-blue-900"}`}
+            >
+              {t}s
+            </button>
+          ))}
         </div>
 
         <div>
@@ -76,10 +83,10 @@ const Dashboard = () => {
         </div>
       </div>
       
-      <div className="p-5">
-        <div className="bg-amber-50 w-full max-w-3xl min-h-64 mx-auto px-4 rounded-2xl">
-          <p className="p-2">Lorem ipsum dolor sit, amet consect consent and I mean just consent and look at this one looking at me what a beauty!</p>
-          <input value={typed} onChange={e => setTyped(e.target.value)} />
+      <div className="p-5 w-full">
+        <div className="bg-amber-50 w-full max-w-3xl min-h-64 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
+          <p className="p-2 font-medium text-gray-500 text-4xl">Lorem ipsum dolor sit, amet consect consent and I mean just consent and look at this one looking at me what a beauty!</p>
+          <input className="bg-gray-400 w-full" value={typed} onChange={e => setTyped(e.target.value)} />
         </div>
       </div>
 
