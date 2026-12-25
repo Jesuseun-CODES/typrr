@@ -1,6 +1,7 @@
 import { Play, Pause, Clock, ChevronDown } from "lucide-react";
 import { useEffect } from "react";
 import { useState } from "react";
+import { compile } from "tailwindcss";
 
 const Dashboard = () => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -21,8 +22,9 @@ const Dashboard = () => {
   // }, [play, timeleft]);
   
   const typrr = "The boy went to the palace but he never got a gun to his name and that is why Achiever remains the smartest person on earth and I dont know why because he is such a fine boy";
+  
   return (
-    <div className=" relative flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
+    <div className="min-h-screen relative flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
       <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl" />
       <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-cyan-400/20 blur-3xl" />
 
@@ -84,8 +86,8 @@ const Dashboard = () => {
       </div>
       
       <div className="p-5 w-full">
-        <div className="bg-amber-50 w-full max-w-3xl min-h-64 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
-          <p className="p-2 font-medium text-gray-500 text-4xl">Lorem ipsum dolor sit, amet consect consent and I mean just consent and look at this one looking at me what a beauty!</p>
+        <div className="bg-amber-50 w-full max-w-3xl min-h-100 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
+          <p className="p-2 font-medium text-gray-500 text-4xl">{typrr}</p>
           <input className="bg-gray-400 w-full" value={typed} onChange={e => setTyped(e.target.value)} />
         </div>
       </div>
