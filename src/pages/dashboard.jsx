@@ -1,7 +1,6 @@
 import { Play, Pause, Clock, ChevronDown } from "lucide-react";
 import { useEffect } from "react";
 import { useState } from "react";
-import { compile } from "tailwindcss";
 
 const Dashboard = () => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -10,7 +9,7 @@ const Dashboard = () => {
   const times = [30, 60, 90, 120];
   const [timeLeft, setTimeLeft] = useState(0);
   const [typed, setTyped] = useState("");
-  const correctChars = true; 
+  const correctChars = true;
 
   const [play, setPlay] = useState(false);
 
@@ -87,11 +86,30 @@ const Dashboard = () => {
       
       <div className="p-5 w-full">
         <div className="bg-amber-50 w-full max-w-3xl min-h-100 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
-          <p className="p-2 font-medium text-gray-500 text-4xl">{typrr}</p>
-          <input className="bg-gray-400 w-full" value={typed} onChange={e => setTyped(e.target.value)} />
+          {/*Typing Cursor */}
+            {/* <div className="bg-black w-2 h-6 mt-2"></div>*/}
+            <label className="p-2 relative block cursor-text overflow-hidden">
+              <input
+                className="absolute opacity-0 w-full"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                autoFocus
+              />
+              
+              <p className="text-4xl font-mono whitespace-pre-wrap">
+              {typrr.split("").map((char, i) => {
+                let color = "text-gray-400";
+                if (i < typed.length) {
+                  color = typed[i] === char
+                    ? "text-gray-900"
+                    : "text-red-600 bg-red-200"
+                }
+                return <span key={i} className={color}>{char}</span>;
+              })}
+              </p>
+            </label>
         </div>
       </div>
-
 
       {/*Modal Layout*/}
       {modalOpen && (
