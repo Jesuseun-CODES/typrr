@@ -1,6 +1,6 @@
 import { Play, Pause, Clock, ChevronDown } from "lucide-react";
 import { useEffect } from "react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 const Dashboard = () => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -10,7 +10,11 @@ const Dashboard = () => {
   const [typed, setTyped] = useState("");
 
   const [play, setPlay] = useState(false);
+  const inputRef = useRef(null);
 
+  useEffect(() => {
+    if (play) inputRef.current.focus();
+  }, [play]);
   //Game Functionalities
   // useEffect(() => {
   //   if (!play || timeLeft === 0) return;
@@ -91,18 +95,20 @@ const Dashboard = () => {
                 className="absolute opacity-0 w-full"
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
-                autoFocus
+                disabled={!play}
+                ref={inputRef}
               />
               
               <p className="text-4xl font-mono whitespace-pre-wrap">
               {typrr.split("").map((char, i) => {
+                const isCursor = i === typed.length;
                 let color = "text-gray-400";
                 if (i < typed.length) {
                   color = typed[i] === char
                     ? "text-gray-900"
                     : "text-red-600 bg-red-200"
                 }
-                return <span key={i} className={color}>{char}</span>;
+                return <span key={i} className={`border-l-2 ${isCursor && play ? "border-blue-600 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
               })}
               </p>
             </label>
