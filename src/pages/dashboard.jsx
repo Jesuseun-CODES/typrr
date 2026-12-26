@@ -5,11 +5,9 @@ import { useState } from "react";
 const Dashboard = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [timer, setTimer] = useState(30);
-  const [timingList] = useState(["30", "60", "90", "120"]);
   const times = [30, 60, 90, 120];
   const [timeLeft, setTimeLeft] = useState(0);
   const [typed, setTyped] = useState("");
-  const correctChars = true;
 
   const [play, setPlay] = useState(false);
 
@@ -108,6 +106,13 @@ const Dashboard = () => {
               })}
               </p>
             </label>
+        </div>
+      </div>
+
+      {/*Timer indicator */}
+      <div className="flex justify">
+        <div className="w-40 bg-green-500 h-15 rounded-full flex items-center justify-center">
+          <p className="text-white font-bold text-5xl">10:00</p>
         </div>
       </div>
 
