@@ -3,10 +3,10 @@ import { useEffect } from "react";
 import { useState, useRef } from "react";
 
 const Dashboard = () => {
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(true);
   const [timer, setTimer] = useState(30);
   const times = [30, 60, 90, 120];
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(90);
   const [typed, setTyped] = useState("");
 
   const [play, setPlay] = useState(false);
@@ -15,14 +15,16 @@ const Dashboard = () => {
   useEffect(() => {
     if (play) inputRef.current.focus();
   }, [play]);
-  //Game Functionalities
-  // useEffect(() => {
-  //   if (!play || timeLeft === 0) return;
-  //   const id = setInterval(() => setTimeLeft(s => s - 1), 1000);
-  //   return () => clearInterval(id);
-  // }, [play, timeleft]);
   
-  const typrr = "The boy went to the palace but he never got a gun to his name and that is why Achiever remains the smartest person on earth and I dont know why because he is such a fine boy";
+  //Game Functionalities
+  useEffect(() => {
+    if (!play || timeLeft === 0) return;
+    const id = setInterval(() => setTimeLeft(s => s - 1), 1000);
+
+    return () => clearInterval(id);
+  }, [play, timeLeft]);
+  
+  const typrr = "The boy went to the palace but he never got a friend to his name and that is why he remains the smartest person on earth and I dont know why because he is such a fine boy";
   
   return (
     <div className="min-h-screen relative flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
@@ -118,13 +120,13 @@ const Dashboard = () => {
       {/*Timer indicator */}
       <div className="flex justify">
         <div className="w-40 bg-green-500 h-15 rounded-full flex items-center justify-center">
-          <p className="text-white font-bold text-5xl">10:00</p>
+          <p className="text-white font-bold text-5xl">{String(Math.trunc(timeLeft / 60)).padStart(2,"0")}:{String(timeLeft % 60).padStart(2,"0")}</p>
         </div>
       </div>
 
-      {/*Modal Layout*/}
+      {/*Modal Layout for Result*/}
       {modalOpen && (
-        <div className="absolute z-10 mt-40 w-200 h-100 bg-blue-500 shadow-2xl ml-5">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-3/5 bg-blue-500 shadow-2xl">
           
         </div>
       )}
