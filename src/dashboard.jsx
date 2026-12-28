@@ -1,4 +1,4 @@
-import { Play, Pause, Clock, ChevronDown } from "lucide-react";
+import { Play, Pause, X, Clock, ChevronDown } from "lucide-react";
 import { useEffect } from "react";
 import { useState, useRef } from "react";
 
@@ -6,11 +6,15 @@ const Dashboard = () => {
   const [modalOpen, setModalOpen] = useState(true);
   const [timer, setTimer] = useState(30);
   const times = [30, 60, 90, 120];
-  const [timeLeft, setTimeLeft] = useState(90);
+  const [timeLeft, setTimeLeft] = useState(30);
   const [typed, setTyped] = useState("");
 
   const [play, setPlay] = useState(false);
   const inputRef = useRef(null);
+
+  const wpm = 0;
+  const acc = 0;
+  const consistency = 0;
 
   useEffect(() => {
     if (play) inputRef.current.focus();
@@ -126,8 +130,36 @@ const Dashboard = () => {
 
       {/*Modal Layout for Result*/}
       {modalOpen && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-3/5 bg-blue-500 shadow-2xl">
-          
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[90%] max-w-md max-h-[85vh] bg-blue-500 shadow-2xl p-4 pb-7">
+          <div className="flex flex-col items-center justify-center">
+            <div className="flex w-full items-center justify-end p-2">
+              <button
+                className="border border-2 rounded-md hover:translate-0.5"
+                onClick={() =>  {setModalOpen(false)}}
+              >
+                <X className="text-red-800"></X>
+              </button>
+            </div>
+          <div className="flex flex-col items-center justify-center w-full">
+              <h2 className="font-bold text-white text-4xl">Result</h2>
+              <div className="flex justify-between w-3/5">
+                <p className="text-white font-bold">WPM:</p>
+                <p className="text-white font-bold">{wpm}</p>
+              </div>
+              <div className="flex justify-between w-3/5">
+                <p className="text-white font-bold">Accuracy:</p>
+                <p className="text-white font-bold">{acc}</p>
+              </div>
+              <div className="flex justify-between w-3/5">
+                <p className="text-white font-bold">Consistency:</p>
+                <p className="text-white font-bold">{consistency}</p>
+              </div>
+              <div className="flex justify-between w-3/5">
+                <p className="text-white font-bold">Time:</p>
+                <p className="text-white font-bold">{timeLeft}</p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
