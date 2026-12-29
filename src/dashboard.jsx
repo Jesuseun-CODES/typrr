@@ -14,6 +14,8 @@ const Dashboard = () => {
 
   const [play, setPlay] = useState(false);
   const inputRef = useRef(null);
+  const boxRef = useRef(null);
+  const cursorRef = useRef(null);
 
   //Output Results
   const elapsed = timer - timeLeft;
@@ -47,6 +49,14 @@ const Dashboard = () => {
       setText("could not load new words please check your network and try again");
     }
   }
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const cursor = cursorRef.current;
+    if (box && cursor) {
+      box.scrollTop = cursor.offsetTop - cursor.offsetHeight;
+    }
+  }, [typed]);
   
   useEffect(() => {
     if (timeLeft === 0) {
@@ -102,8 +112,8 @@ const Dashboard = () => {
   
   return (
     <div className="min-h-screen relative flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
-      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl" />
-      <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-cyan-400/20 blur-3xl" />
+      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl -z-10" />
+      <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-cyan-400/20 blur-3xl -z-10" />
 
       <div className="relative text-center px-6 w-screen flex justify-between bg-amber-300 py-5">
         <div>
@@ -161,7 +171,7 @@ const Dashboard = () => {
       </div>
       
       <div className="p-5 w-full">
-        <div className="bg-amber-50 w-full max-w-3xl min-h-100 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
+        <div className="bg-amber-50 w-full max-w-3xl min-h-70 max-h-100 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
           {/*Typing Cursor */}
             {/* <div className="bg-black w-2 h-6 mt-2"></div>*/}
             <label className="p-2 relative block cursor-text overflow-hidden">
@@ -173,19 +183,20 @@ const Dashboard = () => {
                 disabled={!play}
                 ref={inputRef}
               />
-              
+            <div ref={boxRef} className="relative h-60 overflow-hidden">
               <p className="text-4xl font-mono whitespace-pre-wrap">
-              {text.split("").map((char, i) => {
-                const isCursor = i === typed.length;
-                let color = "text-gray-400";
-                if (i < typed.length) {
-                  color = typed[i] === char
-                    ? "text-gray-900"
-                    : "text-red-600 bg-red-200"
-                }
-                return <span key={i} className={`border-l-2 ${isCursor && play ? "border-blue-600 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
-              })}
-              </p>
+                            {text.split("").map((char, i) => {
+                              const isCursor = i === typed.length;
+                              let color = "text-gray-400";
+                              if (i < typed.length) {
+                                color = typed[i] === char
+                                  ? "text-gray-900"
+                                  : "text-red-600 bg-red-200"
+                              }
+                              return <span ref={isCursor ? cursorRef : null} key={i} className={`border-l-2 ${isCursor && play ? "border-blue-600 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
+                            })}
+                            </p>
+            </div>
             </label>
         </div>
       </div>
