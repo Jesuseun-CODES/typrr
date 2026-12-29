@@ -1,21 +1,65 @@
-import { Play, Pause, X, Clock, ChevronDown } from "lucide-react";
+import { Play, Pause, X, RotateCcw } from "lucide-react";
 import { useEffect } from "react";
-import { useState, useRef } from "react";
+import { useState, useRef } from "react"; 
+
 
 const Dashboard = () => {
-  const [modalOpen, setModalOpen] = useState(true);
+  const [text, setText] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
   const [timer, setTimer] = useState(30);
   const times = [30, 60, 90, 120];
   const [timeLeft, setTimeLeft] = useState(30);
+  const [counts, setCounts] = useState([]);
   const [typed, setTyped] = useState("");
 
   const [play, setPlay] = useState(false);
   const inputRef = useRef(null);
 
-  const wpm = 0;
-  const acc = 0;
-  const consistency = 0;
+  //Output Results
+  const elapsed = timer - timeLeft;
+  const correct = typed.split("").filter((c, i) => c === text[i]).length;
+  
+  const wpm = elapsed ? Math.round(correct / 5 / (elapsed / 60)) : 0;
+  const acc = typed.length ? Math.round((correct / typed.length) * 100) : 0;
 
+  const perSec = Array.from({ length: elapsed }, (_, i) => counts[i] || 0);
+  const mean = perSec.reduce((a, b) => a + b, 0) / (elapsed || 1);
+  const variance = perSec.reduce((a, b) => a + (b - mean) ** 2, 0) / (elapsed || 1);
+  const consistency = mean
+    ? Math.max(0, Math.round(100 * (1 - Math.sqrt(variance) / mean)))
+    : 0;
+  //api call to load text
+  const loadText = async () => {
+    try {
+      const res = await fetch("https://dummyjson.com/quotes/random/10");
+      const data = await res.json();
+  
+      const clean = data
+        .map(q => q.quote)
+        .join(" ")
+        .toLowerCase()
+        .replace(/[^a-z\s]/g, "") //this forces to only letter and spaces only
+        .replace(/\s+/g, " ")
+        .trim();
+  
+      setText(clean);
+    } catch {
+      setText("could not load new words please check your network and try again");
+    }
+  }
+  
+  useEffect(() => {
+    if (timeLeft === 0) {
+      setModalOpen(true);
+      setPlay(false);
+      
+    }
+  }, [timeLeft])
+
+  useEffect(() => {
+    loadText();
+  }, []);
+  
   useEffect(() => {
     if (play) inputRef.current.focus();
   }, [play]);
@@ -27,8 +71,34 @@ const Dashboard = () => {
 
     return () => clearInterval(id);
   }, [play, timeLeft]);
-  
-  const typrr = "The boy went to the palace but he never got a friend to his name and that is why he remains the smartest person on earth and I dont know why because he is such a fine boy";
+
+  const reset = (t = timer) => {
+    setTimer(t);
+    setTimeLeft(t);
+    setTyped("");
+    loadText();
+    setCounts([]);
+    setPlay(false);
+    setModalOpen(false);
+  }
+
+  const handleType = (e) => {
+    const value = e.target.value;
+    if (value.length > typed.length) {
+      const sec = timer - timeLeft;
+      setCounts(prev => {
+        const next = [...prev];
+        next[sec] = (next[sec] || 0) + 1
+        return next
+      });
+    }
+    setTyped(value);
+
+    if (value.length === text.length) {
+      setPlay(false);
+      setModalOpen(true);
+    }
+  };
   
   return (
     <div className="min-h-screen relative flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
@@ -37,7 +107,7 @@ const Dashboard = () => {
 
       <div className="relative text-center px-6 w-screen flex justify-between bg-amber-300 py-5">
         <div>
-          <h1 className="text-5xl font-bold text-blue-700">Typpr</h1>
+          <h1 className="text-5xl font-bold text-blue-700">Typrr</h1>
           <h3 className="text-blue-600 pt-2">Test your typing speed!</h3>
         </div>
       </div>
@@ -56,9 +126,7 @@ const Dashboard = () => {
             <button
               key={t}
               onClick={() => {
-                setTimer(t);
-                setTimeLeft(t);
-                setPlay(false);
+                reset(t);
               }}
               className={`relative py-1 font-bold ${timer === t ? "text-white" : "text-blue-900"}`}
             >
@@ -100,13 +168,14 @@ const Dashboard = () => {
               <input
                 className="absolute opacity-0 w-full"
                 value={typed}
-                onChange={(e) => setTyped(e.target.value)}
+                onChange={handleType}
+                maxLength={text.length}
                 disabled={!play}
                 ref={inputRef}
               />
               
               <p className="text-4xl font-mono whitespace-pre-wrap">
-              {typrr.split("").map((char, i) => {
+              {text.split("").map((char, i) => {
                 const isCursor = i === typed.length;
                 let color = "text-gray-400";
                 if (i < typed.length) {
@@ -122,9 +191,16 @@ const Dashboard = () => {
       </div>
 
       {/*Timer indicator */}
-      <div className="flex justify">
+      <div className="flex justify-between items-center w-3/5">
         <div className="w-40 bg-green-500 h-15 rounded-full flex items-center justify-center">
           <p className="text-white font-bold text-5xl">{String(Math.trunc(timeLeft / 60)).padStart(2,"0")}:{String(timeLeft % 60).padStart(2,"0")}</p>
+        </div>
+        <div className="bg-white rounded-full p-2 hover:translate-0.5">
+          <button
+            onClick={() => reset()}
+          >
+            <RotateCcw></RotateCcw>
+          </button>
         </div>
       </div>
 
@@ -135,7 +211,7 @@ const Dashboard = () => {
             <div className="flex w-full items-center justify-end p-2">
               <button
                 className="border border-2 rounded-md hover:translate-0.5"
-                onClick={() =>  {setModalOpen(false)}}
+                onClick={() =>  reset()}
               >
                 <X className="text-red-800"></X>
               </button>
@@ -148,15 +224,15 @@ const Dashboard = () => {
               </div>
               <div className="flex justify-between w-3/5">
                 <p className="text-white font-bold">Accuracy:</p>
-                <p className="text-white font-bold">{acc}</p>
+                <p className="text-white font-bold">{acc}%</p>
               </div>
               <div className="flex justify-between w-3/5">
                 <p className="text-white font-bold">Consistency:</p>
-                <p className="text-white font-bold">{consistency}</p>
+                <p className="text-white font-bold">{consistency}%</p>
               </div>
               <div className="flex justify-between w-3/5">
                 <p className="text-white font-bold">Time:</p>
-                <p className="text-white font-bold">{timeLeft}</p>
+                <p className="text-white font-bold">{elapsed}s</p>
               </div>
             </div>
           </div>
