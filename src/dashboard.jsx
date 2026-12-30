@@ -1,6 +1,7 @@
 import { Play, Pause, X, RotateCcw } from "lucide-react";
 import { useEffect } from "react";
 import { useState, useRef } from "react"; 
+import confetti from "canvas-confetti";
 
 
 const Dashboard = () => {
@@ -11,6 +12,8 @@ const Dashboard = () => {
   const [timeLeft, setTimeLeft] = useState(30);
   const [counts, setCounts] = useState([]);
   const [typed, setTyped] = useState("");
+  const [best, setBest] = useState(() => Number(localStorage.getItem("typrr-best")) || 0);
+  const [isRecord, setIsRecord] = useState(false);
 
   const [play, setPlay] = useState(false);
   const inputRef = useRef(null);
@@ -69,6 +72,14 @@ const Dashboard = () => {
   useEffect(() => {
     loadText();
   }, []);
+
+  useEffect(() => {
+    if (!modalOpen || wpm <= best) return;
+    setBest(wpm);
+    setIsRecord(true);
+    localStorage.setItem("typrr-best", wpm);
+    confetti();
+  }, [modalOpen]);
   
   useEffect(() => {
     if (play) inputRef.current.focus();
@@ -88,6 +99,7 @@ const Dashboard = () => {
     setTyped("");
     loadText();
     setCounts([]);
+    setIsRecord(false);
     setPlay(false);
     setModalOpen(false);
   }
@@ -111,17 +123,15 @@ const Dashboard = () => {
   };
   
   return (
-    <div className="min-h-screen relative flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
+    <div className="min-h-screen relative isolate flex flex-col items-center  bg-linear-to-br from-slate-950 via-blue-950 to-blue-700 overflow-hidden w-full">
       <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl -z-10" />
       <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-cyan-400/20 blur-3xl -z-10" />
 
-      <div className="relative text-center px-6 w-screen flex justify-between bg-amber-300 py-5">
-        <div>
-          <h1 className="text-5xl font-bold text-blue-700">Typrr</h1>
-          <h3 className="text-blue-600 pt-2">Test your typing speed!</h3>
-        </div>
-      </div>
+      <header className="w-full max-w-3xl mx-auto px-4 py-6">
+          <h1 className="text-3xl font-bold text-cyan-400">Typrr</h1>
+      </header>
 
+      <main>
       <div className="h-10 w-screen px-15 my-3 flex flex-row justify-between">
         <div className="relative grid grid-cols-4 w-64 p-2 rounded-full bg-amber-200">
           {/* <p className="font-bold">30s</p>
@@ -168,10 +178,17 @@ const Dashboard = () => {
       </button>
           )}
         </div>
-      </div>
+        </div>
+
+        {/* above the box*/}
+        <div className="flex gap-6 text-3xl font-mono text-cyan-400">
+          <span>{timeLeft}s</span>
+          <span className="text-slate-400">{wpm} wpm</span>
+        </div>
+        
       
       <div className="p-5 w-full">
-        <div className="bg-amber-50 w-full max-w-3xl min-h-70 max-h-100 mx-auto px-4 rounded-2xl -z-10 overflow-hidden">
+        <div className="bg-white/5 border border-white/10 backdrop-blur w-full max-w-3xl min-h-70 max-h-100 mx-auto px-4 rounded-2xl overflow-hidden">
           {/*Typing Cursor */}
             {/* <div className="bg-black w-2 h-6 mt-2"></div>*/}
             <label className="p-2 relative block cursor-text overflow-hidden">
@@ -187,13 +204,13 @@ const Dashboard = () => {
               <p className="text-4xl font-mono whitespace-pre-wrap">
                             {text.split("").map((char, i) => {
                               const isCursor = i === typed.length;
-                              let color = "text-gray-400";
+                              let color = "text-slate-400";
                               if (i < typed.length) {
                                 color = typed[i] === char
-                                  ? "text-gray-900"
-                                  : "text-red-600 bg-red-200"
+                                  ? "text-white"
+                                  : "text-red-400 bg-red-500/20"
                               }
-                              return <span ref={isCursor ? cursorRef : null} key={i} className={`border-l-2 ${isCursor && play ? "border-blue-600 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
+                              return <span ref={isCursor ? cursorRef : null} key={i} className={`border-l-2 border-cyan-400 ${isCursor && play ? "border-blue-600 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
                             })}
                             </p>
             </div>
@@ -208,16 +225,20 @@ const Dashboard = () => {
         </div>
         <div className="bg-white rounded-full p-2 hover:translate-0.5">
           <button
-            onClick={() => reset()}
+              onClick={() => reset()}
           >
             <RotateCcw></RotateCcw>
           </button>
         </div>
       </div>
-
+      </main>
+      
       {/*Modal Layout for Result*/}
       {modalOpen && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[90%] max-w-md max-h-[85vh] bg-blue-500 shadow-2xl p-4 pb-7">
+        <>
+        <div className="fixed inset-0 bg-black/60 z-10" />
+        
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[90%] max-w-md max-h-[85vh] bg-slate-900 border border-white/10 rounded-2xl shadow-2xl p-4 pb-7">
           <div className="flex flex-col items-center justify-center">
             <div className="flex w-full items-center justify-end p-2">
               <button
@@ -231,7 +252,9 @@ const Dashboard = () => {
               <h2 className="font-bold text-white text-4xl">Result</h2>
               <div className="flex justify-between w-3/5">
                 <p className="text-white font-bold">WPM:</p>
-                <p className="text-white font-bold">{wpm}</p>
+                  <p className="text-7xl font-bold text-cyan-400">{wpm}</p>
+                  {isRecord && <p className="text-white">New record!</p>}
+                  <p className="text-slate-400">Best: {best} wpm</p>
               </div>
               <div className="flex justify-between w-3/5">
                 <p className="text-white font-bold">Accuracy:</p>
@@ -247,10 +270,11 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </>
       )}
-    </div>
-    )
+        </div>
+      )
 }
 
 export default Dashboard;
