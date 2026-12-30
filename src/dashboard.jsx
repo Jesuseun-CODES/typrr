@@ -131,8 +131,8 @@ const Dashboard = () => {
           <h1 className="text-3xl font-bold text-cyan-400">Typrr</h1>
       </header>
 
-      <main>
-      <div className="h-10 w-screen px-15 my-3 flex flex-row justify-between">
+      <main className="w-full max-w-3xl mx-auto px-4 space-y-4">
+      <div className="my-3 flex flex-row justify-between items-center">
         <div className="relative grid grid-cols-4 w-64 p-2 rounded-full bg-amber-200">
           {/* <p className="font-bold">30s</p>
           <p className="font-bold">60s</p>
@@ -148,7 +148,7 @@ const Dashboard = () => {
               onClick={() => {
                 reset(t);
               }}
-              className={`relative py-1 font-bold ${timer === t ? "text-white" : "text-blue-900"}`}
+              className={`relative py-1 font-bold ${timer === t ? "text-slate-950" : "text-slate-500"}`}
             >
               {t}s
             </button>
@@ -159,7 +159,7 @@ const Dashboard = () => {
           {play ? (
               
             <button
-              className="bg-red-500 rounded-xl w-25 h-10 text-blue-300 font-bold border-blue-200 hover:bg-amber-200 hover:text-black flex items-center justify-center"
+              className="w-28 h-10 rounded-full bg-cyan-400 text-slate-950 font-bold flex items-center justify-center hover:bg-cyan-300"
               onClick={() => {setPlay(false)}}
             >
             <span className="flex items-center gap-2">
@@ -187,7 +187,7 @@ const Dashboard = () => {
         </div>
         
       
-      <div className="p-5 w-full">
+      <div className="w-full">
         <div className="bg-white/5 border border-white/10 backdrop-blur w-full max-w-3xl min-h-70 max-h-100 mx-auto px-4 rounded-2xl overflow-hidden">
           {/*Typing Cursor */}
             {/* <div className="bg-black w-2 h-6 mt-2"></div>*/}
@@ -210,7 +210,7 @@ const Dashboard = () => {
                                   ? "text-white"
                                   : "text-red-400 bg-red-500/20"
                               }
-                              return <span ref={isCursor ? cursorRef : null} key={i} className={`border-l-2 border-cyan-400 ${isCursor && play ? "border-blue-600 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
+                              return <span ref={isCursor ? cursorRef : null} key={i} className={`border-l-2 ${isCursor && play ? "border-cyan-400 animate-pulse" : "border-transparent"} ${color}`}>{char}</span>;
                             })}
                             </p>
             </div>
@@ -219,10 +219,7 @@ const Dashboard = () => {
       </div>
 
       {/*Timer indicator */}
-      <div className="flex justify-between items-center w-3/5">
-        <div className="w-40 bg-green-500 h-15 rounded-full flex items-center justify-center">
-          <p className="text-white font-bold text-5xl">{String(Math.trunc(timeLeft / 60)).padStart(2,"0")}:{String(timeLeft % 60).padStart(2,"0")}</p>
-        </div>
+      <div className="flex justify-center items-center w-full">
         <div className="bg-white rounded-full p-2 hover:translate-0.5">
           <button
               onClick={() => reset()}
@@ -251,11 +248,14 @@ const Dashboard = () => {
           <div className="flex flex-col items-center justify-center w-full">
               <h2 className="font-bold text-white text-4xl">Result</h2>
               <div className="flex justify-between w-3/5">
-                <p className="text-white font-bold">WPM:</p>
+                <p className="text-slate-400">WPM:</p>
                   <p className="text-7xl font-bold text-cyan-400">{wpm}</p>
+                </div>
+
+                <div className="flex justify-between w-3/5">
                   {isRecord && <p className="text-white">New record!</p>}
                   <p className="text-slate-400">Best: {best} wpm</p>
-              </div>
+                </div>
               <div className="flex justify-between w-3/5">
                 <p className="text-white font-bold">Accuracy:</p>
                 <p className="text-white font-bold">{acc}%</p>
